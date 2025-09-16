@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+{% load static %}
+{% comment %} <div class="main-content"> {% endcomment %}
+<div class="profile-container">
+    <!-- Profile Picture Section -->
+    <div class="profile-picture-section">
+        {% if customer.profile_picture %}
+            <img src="{{ customer.profile_picture.url }}" alt="Profile Picture" class="profile-picture">
+            
+        {% else %}
+        <div class="profile-picture-frame">
+            {% if request.user.customer.profile_picture %}
+                <img src="{{ request.user.customer.profile_picture.url }}" alt="Profile Picture" class="profile-picture">
+            {% else %}
+                <div class="profile-picture-placeholder">No image</div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- User Details Section -->
+    <div class="user-details">
+        <h1>{{ customer.first_name }} {{ customer.last_name }}</h1>
+        <p class="email">{{ user.email }}</p>
+    </div>
+
+    <!-- Form Section -->
+    <form method="POST" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+
+        <input type="hidden" name="type" value="{{ request.GET.type }}">
+        <input type="hidden" name="id" value="{{ request.GET.id }}">
+        
+        <div class="form-section">
+            <h2>Personal Information</h2>
+            <div class="form-group">
+                <label for="id_first_name">First Name:</label>
+                {{ form.first_name }}
+            </div>
+            <div class="form-group">
+                <label for="id_middle_name">Middle Name:</label>
+                {{ form.middle_name }}
+            </div>
+            <div class="form-group">
+                <label for="id_last_name">Last Name:</label>
+                {{ form.last_name }}
+            </div>
+            <div class="form-group">
+                <label for="id_date_of_birth">Date of Birth:</label>
+                {{ form.date_of_birth }}
+            </div>
+            <div class="form-group">
+                <label for="id_gender">Gender:</label>
+                {{ form.gender }}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Contact Information</h2>
+            <div class="form-group">
+                <label for="id_address">Address:</label>
+                {{ form.address }}
+            </div>
+            <div class="form-group">
+                <label for="id_contact_number">Contact Number:</label>
+                {{ form.contact_number }}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Additional Information</h2>
+            <div class="form-group">
+                <label for="id_profile_picture">Profile Picture:</label>
+                {{ form.profile_picture }}
+            </div>
+           
+            <div class="form-group">
+                <label for="id_preferred_payment_method">Preferred Payment Method:</label>
+                {{ form.preferred_payment_method }}
+            </div>
+        </div>
+
+        <button type="submit" class="save-button">Save Changes</button>
+    </form>
+
+    <!-- Booking History Section -->
+    <div class="booking-history-section">
+        <h2>Booking History</h2>
+        {% if bookings %}
+            <div class="booking-history-grid">
+                {% for booking in bookings %}
+                    <div class="booking-card">
+                        <div class="booking-header">
+                            <h3>
+                                {% if booking.travel_package %}
+                                    {{ booking.travel_package.name }}
+                                {% elif booking.hotel %}
+                                    {{ booking.hotel.name }}
+                                {% elif booking.activity %}
+                                    {{ booking.activity.name }}
+                                {% endif %}
+                            </h3>
+                            <span class="booking-status {{ booking.status|lower }}">{{ booking.status }}</span>
+                        </div>
+                        <div class="booking-details">
+                            <div class="booking-info">
+                                <p><strong>Booking Date:</strong> {{ booking.booking_date|date:"F d, Y" }}</p>
+                                <p><strong>Travel Date:</strong> {{ booking.travel_date|date:"F d, Y" }}</p>
+                                <p><strong>Number of Travelers:</strong> {{ booking.number_of_travelers }}</p>
+                                <p><strong>Total Amount:</strong> Rs. {{ booking.total_amount }}</p>
+                                <p><strong>Payment Status:</strong> {{ booking.payment_status }}</p>
+                            </div>
+                            <div class="booking-actions">
+                                <a href="{% url 'travel_app:booking_confirmation' booking.id %}" class="view-details-btn">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-bookings">
+                <p>You haven't made any bookings yet.</p>
+                <a href="{% url 'travel_app:discover' %}" class="explore-btn">Explore Packages</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Logout Button -->
+    <form action="{% url 'travel_app:logout' %}" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-button">Logout</button>
+    </form>
+</div>
+{% comment %} </div> {% endcomment %}
+<script src="{% static 'js/main.js' %}"></script>
+
+
+
+{% endblock content %}

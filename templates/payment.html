@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="payment-container max-w-4xl mx-auto p-6 bg-white shadow-md rounded-lg">
+    <h1 class="payment-heading text-2xl font-bold mb-6 text-gray-800">Payment Details</h1>
+    <div class="payment-content grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="booking-summary bg-gray-50 p-4 rounded-lg">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Booking Summary</h2>
+            <div class="booking-item space-y-2">
+                {% if booking.travel_package %}
+                    <p><strong>Package:</strong> {{ booking.travel_package.name }}</p>
+                    <p><strong>Price:</strong> Rs. {{ booking.travel_package.price }}</p>
+                {% elif booking.hotel %}
+                    <p><strong>Hotel:</strong> {{ booking.hotel.name }}</p>
+                    <p><strong>Price per Night:</strong> Rs. {{ booking.hotel.price_per_night }}</p>
+                {% elif booking.activity %}
+                    <p><strong>Activity:</strong> {{ booking.activity.name }}</p>
+                    <p><strong>Price:</strong> Rs. {{ booking.activity.price }}</p>
+                {% endif %}
+                <p><strong>Travel Date:</strong> {{ booking.travel_date }}</p>
+                <p><strong>Number of Travelers:</strong> {{ booking.number_of_travelers }}</p>
+                <p><strong>Total Amount:</strong> Rs. {{ booking.total_amount }}</p>
+            </div>
+        </div>
+        <div class="payment-form bg-gray-50 p-4 rounded-lg">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Pay with eSewa</h2>
+            <form id="esewa-payment-form" action="{{ esewa_payment_url }}" method="POST">
+                <input type="hidden" name="tAmt" value="{{ esewa_data.tAmt }}">
+                <input type="hidden" name="amt" value="{{ esewa_data.amt }}">
+                <input type="hidden" name="txAmt" value="{{ esewa_data.txAmt }}">
+                <input type="hidden" name="psc" value="{{ esewa_data.psc }}">
+                <input type="hidden" name="pdc" value="{{ esewa_data.pdc }}">
+                <input type="hidden" name="scd" value="{{ esewa_data.scd }}">
+                <input type="hidden" name="pid" value="{{ esewa_data.pid }}">
+                <input type="hidden" name="su" value="{{ esewa_data.su }}">
+                <input type="hidden" name="fu" value="{{ esewa_data.fu }}">
+                <button type="submit" id="esewa-payment-button" class="pay-button bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-200">Pay Now with eSewa</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        try {
+            console.log("Initializing eSewa payment for booking ID: {{ booking.id }}");
+            var form = document.getElementById("esewa-payment-form");
+            var button = document.getElementById("esewa-payment-button");
+            if (form && button) {
+                button.addEventListener("click", function(event) {
+                    console.log("eSewa button clicked");
+                });
+            } else {
+                console.error("eSewa form or button not found");
+            }
+        } catch (e) {
+            console.error("eSewa initialization error:", e.message);
+        }
+    });
+</script>
+{% endblock content %}

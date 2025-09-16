@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="destination-detail-container">
+    <div class="destination-hero">
+        {% if destination.image %}
+        <div class="destination-hero-image" style="background-image: url('{{ destination.image.url }}')">
+            <div class="destination-hero-overlay">
+                <h1>{{ destination.name }}</h1>
+                <p class="destination-location">{{ destination.location }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="destination-hero-placeholder">
+            <h1>{{ destination.name }}</h1>
+            <p class="destination-location">{{ destination.location }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="destination-tabs">
+        <button class="tab-btn active" data-tab="overview">Overview</button>
+        <button class="tab-btn" data-tab="hotels">Hotels</button>
+        <button class="tab-btn" data-tab="activities">Activities</button>
+        <button class="tab-btn" data-tab="packages">Travel Packages</button>
+    </div>
+
+    <div class="tab-content" id="overview">
+        <div class="destination-overview">
+            <div class="overview-section">
+                <h2>About {{ destination.name }}</h2>
+                <p>{{ destination.description }}</p>
+            </div>
+            
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <h3>Best Time to Visit</h3>
+                    <p>{{ destination.best_time_to_visit|default:"Enjoyable year-round" }}</p>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>Climate</h3>
+                    <p>{{ destination.climate|default:"Varies by season" }}</p>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>Popular Attractions</h3>
+                    <ul class="attractions-list">
+                        {% for attraction in destination.popular_attractions %}
+                        <li>{{ attraction }}</li>
+                        {% empty %}
+                        <li>No attractions listed</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>Travel Options</h3>
+                    <div class="travel-options">
+                        <div class="option-count">{{ destination.hotels.count }}</div>
+                        <div class="option-label">Hotels</div>
+                    </div>
+                    <div class="travel-options">
+                        <div class="option-count">{{ destination.activities.count }}</div>
+                        <div class="option-label">Activities</div>
+                    </div>
+                    <div class="travel-options">
+                        <div class="option-count">{{ destination.travel_packages.count }}</div>
+                        <div class="option-label">Packages</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tab-content hidden" id="hotels">
+        <h2>Hotels in {{ destination.name }}</h2>
+        {% if destination.hotels.all %}
+        <div class="hotel-grid">
+            {% for hotel in destination.hotels.all %}
+            <div class="hotel-card" onclick="window.location.href='{% url 'travel_app:hotel_detail' hotel.id %}'">
+                {% if user.is_authenticated %}
+                <div class="wishlist-heart {% if hotel in user.wishlist.hotels.all %}active{% endif %}" data-id="{{ hotel.id }}" data-type="hotel" onclick="event.stopPropagation();">
+                    <i class="fas fa-heart"></i>
+                </div>
+                {% endif %}
+                <div class="hotel-image-container">
+                    {% if hotel.image %}
+                    <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" class="hotel-image">
+                    {% else %}
+                    <div class="hotel-image-placeholder">No Image</div>
+                    {% endif %}
+                </div>
+                <div class="hotel-info">
+                    <h3 class="hotel-name">{{ hotel.name }}</h3>
+                    <div class="hotel-rating">
+                        {% with ''|center:hotel.rating|floatformat:0 as stars %}
+                        {% for _ in stars %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                        <span>{{ hotel.rating|floatformat:1 }}/5</span>
+                        {% endwith %}
+                    </div>
+                    <p class="hotel-location">{{ hotel.location }}</p>
+                    <p class="hotel-price">Rs. {{ hotel.price_per_night }} / night</p>
+                    <button class="view-details-btn" onclick="window.location.href='{% url 'travel_app:hotel_detail' hotel.id %}'">View Details</button>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-content">
+            <p>No hotels available for this destination.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="tab-content hidden" id="activities">
+        <h2>Activities in {{ destination.name }}</h2>
+        {% if destination.activities.all %}
+        <div class="activity-grid">
+            {% for activity in destination.activities.all %}
+            <div class="activity-card" onclick="window.location.href='{% url 'travel_app:activity_detail' activity.id %}'">
+                {% if user.is_authenticated %}
+                <div class="wishlist-heart {% if activity in user.wishlist.activities.all %}active{% endif %}" data-id="{{ activity.id }}" data-type="activity" onclick="event.stopPropagation();">
+                    <i class="fas fa-heart"></i>
+                </div>
+                {% endif %}
+                <div class="activity-image-container">
+                    {% if activity.image %}
+                    <img src="{{ activity.image.url }}" alt="{{ activity.name }}" class="activity-image">
+                    {% else %}
+                    <div class="activity-image-placeholder">No Image</div>
+                    {% endif %}
+                </div>
+                <div class="activity-info">
+                    <h3 class="activity-name">{{ activity.name }}</h3>
+                    <p class="activity-duration">Duration: {{ activity.duration }}</p>
+                    <p class="activity-difficulty">Difficulty: {{ activity.difficulty_level }}</p>
+                    <p class="activity-price">Rs. {{ activity.price }} per person</p>
+                    <button class="view-details-btn" onclick="window.location.href='{% url 'travel_app:activity_detail' activity.id %}'">View Details</button>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-content">
+            <p>No activities available for this destination.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="tab-content hidden" id="packages">
+        <h2>Travel Packages for {{ destination.name }}</h2>
+        {% if destination.travel_packages.all %}
+        <div class="package-grid">
+            {% for package in destination.travel_packages.all %}
+            <div class="package-card" onclick="window.location.href='{% url 'travel_app:package_detail' package.id %}'">
+                {% if user.is_authenticated %}
+                <div class="wishlist-heart {% if package in user.wishlist.packages.all %}active{% endif %}" data-id="{{ package.id }}" data-type="package" onclick="event.stopPropagation();">
+                    <i class="fas fa-heart"></i>
+                </div>
+                {% endif %}
+                <div class="package-image-container">
+                    {% if package.image %}
+                    <img src="{{ package.image.url }}" alt="{{ package.name }}" class="package-image">
+                    {% else %}
+                    <div class="package-image-placeholder">No Image</div>
+                    {% endif %}
+                </div>
+                <div class="package-info">
+                    <h3 class="package-name">{{ package.name }}</h3>
+                    <p class="package-duration">{{ package.duration }} days</p>
+                    <p class="package-difficulty">{{ package.difficulty_level }}</p>
+                    <p class="package-price">Rs. {{ package.price }}</p>
+                    <button class="view-details-btn" onclick="window.location.href='{% url 'travel_app:package_detail' package.id %}'">
+                    View Details
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-content">
+            <p>No travel packages available for this destination.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="destination-map-section">
+        <h2>Map</h2>
+        <div class="map-placeholder">
+            <p>Map of {{ destination.name }} would appear here</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple tab functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons and hide all contents
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.add('hidden'));
+                
+                // Add active class to clicked button and show corresponding content
+                button.classList.add('active');
+                const tabId = button.dataset.tab;
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Wishlist heart functionality
+        const wishlistHearts = document.querySelectorAll('.wishlist-heart');
+        wishlistHearts.forEach(heart => {
+            heart.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const itemId = heart.dataset.id;
+                const itemType = heart.dataset.type;
+                
+                try {
+                    const response = await fetch('/toggle-wishlist/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            id: itemId,
+                            type: itemType
+                        })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.added) {
+                            heart.classList.add('active');
+                        } else {
+                            heart.classList.remove('active');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            });
+        });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock content %}

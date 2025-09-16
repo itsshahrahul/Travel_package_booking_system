@@ -1,0 +1,133 @@
+{% extends "base.html" %} {% block content %} {% comment %}
+<div class="main-content">
+  {% endcomment %}
+  <div class="package-container">
+    <h1 class="package-heading">Trending packages right now</h1>
+    <div class="package-grid">
+      {% for package in packages %}
+      <div
+        class="package-card"
+        onclick="window.location.href='{% url 'travel_app:package_detail' package.id %}'"
+        style="cursor: pointer"
+      >
+        {% if user.is_authenticated %}
+        <div class="wishlist-heart {% if package in user.wishlist.packages.all %}active{% endif %}" data-id="{{ package.id }}" data-type="package" onclick="event.stopPropagation();">
+          <i class="fas fa-heart"></i>
+        </div>
+        {% endif %}
+        <div class="package-image-container">
+          {% if package.image %}
+          <img
+            src="{{ package.image.url }}"
+            alt="{{ package.name }}"
+            class="package-image"
+          />
+          {% else %}
+          <div class="package-image-placeholder">No Image Available</div>
+          {% endif %}
+        </div>
+        <div class="package-info">
+          <h2 class="package-name">{{ package.name }}</h2>
+          <!-- <p class="package-location">{{ package.location }}</p> -->
+          <p class="package-description">
+            {{ package.description|truncatewords:20 }}
+          </p>
+
+          <div class="package-duration">
+            <strong>Duration:</strong> {{ package.duration }} days
+          </div>
+
+          <div class="package-difficulty">
+            <strong>Difficulty:</strong> {{ package.difficulty_level }}
+          </div>
+
+          <div class="package-participants">
+            <strong>Participants:</strong> {{ package.max_participants }}
+          </div>
+          
+          <div class="package-rating">
+                        {% with full_stars=activity.rating|floatformat:0 %}
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= full_stars %}
+                                    <span class="star"><i class="fas fa-star"></i></span> <!-- Full star -->
+                                {% else %}
+                                    <span class="star"><i class="far fa-star"></i></span> <!-- Empty star -->
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                        <span>{{ activity.rating }}/5</span>
+                    </div>
+
+          <p class="package-price">
+            Starting from Rs. {{ package.price }} per person
+          </p>
+
+          <div class="package-actions">
+            <button onclick="window.location.href='{% url 'travel_app:profile' %}?type=package&id={{ package.id }}'">Book Now</button>
+            <button>View Details</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% comment %}
+</div>
+{% endcomment %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const wishlistHearts = document.querySelectorAll('.wishlist-heart');
+    wishlistHearts.forEach(heart => {
+        heart.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const itemId = heart.dataset.id;
+            const itemType = heart.dataset.type;
+            
+            try {
+                const response = await fetch('/toggle-wishlist/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        id: itemId,
+                        type: itemType
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.added) {
+                        heart.classList.add('active');
+                    } else {
+                        heart.classList.remove('active');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock content %}
